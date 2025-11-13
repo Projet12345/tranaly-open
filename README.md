@@ -73,8 +73,8 @@
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/tranaly.git
-   cd tranaly
+   git clone https://github.com/Projet12345/tranaly-open.git
+   cd tranaly-open
    ```
 
 2. **Setup with Docker (Recommended)**
@@ -111,7 +111,7 @@
 ## 🗂️ Project Structure
 
 ```
-tranaly/
+tranaly-open/
 ├── src/
 │   ├── frontend/          # Nuxt.js application
 │   ├── backend/           # FastAPI server
@@ -224,9 +224,17 @@ make test-all
 make dev-up
 ```
 
-## 📄 License
+## 📄 License & Commercial Usage
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project follows an **Open Core** model:
+
+- **Core Platform**: MIT Licensed (free for all uses)
+- **Advanced Features**: Commercial license available
+- **Hosted Service**: Demo available at [andersonnguetoum.com/tranaly](https://andersonnguetoum.com/tranaly) with premium features
+
+For commercial licensing of advanced AI models and enterprise features, contact: anderson@andersonnguetoum.com
+
+See the [LICENSE](LICENSE) file for details.
 
 ## 🎯 Roadmap
 
@@ -250,10 +258,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🤝 Support
 
-- 📧 Email: support@tranaly.com
-- 💬 Discord: [Join our community](https://discord.gg/tranaly)
-- 📖 Wiki: [GitHub Wiki](https://github.com/yourusername/tranaly/wiki)
-- 🐛 Issues: [GitHub Issues](https://github.com/yourusername/tranaly/issues)
+- 📧 Email: anderson@andersonnguetoum.com
+- 🌐 Website: [andersonnguetoum.com](https://andersonnguetoum.com)
+- 📖 Wiki: [GitHub Wiki](https://github.com/Projet12345/tranaly-open/wiki)
+- 🐛 Issues: [GitHub Issues](https://github.com/Projet12345/tranaly-open/issues)
 
 ## 🙏 Acknowledgments
 
@@ -264,6 +272,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Made with ❤️ by [Your Name]** - Building the future of financial intelligence
+**Made with ❤️ by Anderson Nguetoum** - Building the future of financial intelligence
+
+🎯 *AI Engineer specialized in Predictive Analytics, Time Series Forecasting, Computer Vision & MLOps*
 
 ⭐ **Star this repository if you find it helpful!**

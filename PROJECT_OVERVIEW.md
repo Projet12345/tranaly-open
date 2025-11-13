@@ -341,4 +341,6 @@ Infrastructure:
 ---
 
 *Dernière mise à jour : November 2024*
-*Contact : [Votre nom] - Ingénieur IA spécialisé Séries Temporelles*
+*Contact : Anderson Nguetoum - AI Engineer specialized in Predictive Analytics & Time Series*
+*Website : [andersonnguetoum.com](https://andersonnguetoum.com)*
+*GitHub : [github.com/Projet12345/tranaly-open](https://github.com/Projet12345/tranaly-open)*

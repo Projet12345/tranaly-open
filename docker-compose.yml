@@ -4,40 +4,40 @@ services:
   # PostgreSQL Database with TimescaleDB
   database:
     image: timescale/timescaledb:latest-pg15
-    container_name: tranaly_db
+    container_name: tranaly_open_db
     environment:
       POSTGRES_USER: tranaly_user
       POSTGRES_PASSWORD: tranaly_password
-      POSTGRES_DB: tranaly_db
+      POSTGRES_DB: tranaly_open_db
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./src/database/init:/docker-entrypoint-initdb.d
     networks:
-      - tranaly_network
+      - tranaly_open_network
 
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: tranaly_redis
+    container_name: tranaly_open_redis
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
-      - tranaly_network
+      - tranaly_open_network
 
   # Backend API (FastAPI)
   backend:
     build:
       context: .
       dockerfile: src/backend/Dockerfile
-    container_name: tranaly_backend
+    container_name: tranaly_open_backend
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_db
+      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_open_db
       - REDIS_URL=redis://redis:6379
       - SECRET_KEY=your-super-secret-key-change-in-production
       - ENVIRONMENT=development
@@ -48,7 +48,7 @@ services:
       - ./src/backend:/app
       - ./src/shared:/app/shared
     networks:
-      - tranaly_network
+      - tranaly_open_network
     restart: unless-stopped
 
   # Frontend (Nuxt.js)
@@ -56,7 +56,7 @@ services:
     build:
       context: .
       dockerfile: src/frontend/Dockerfile
-    container_name: tranaly_frontend
+    container_name: tranaly_open_frontend
     ports:
       - "3000:3000"
     environment:
@@ -68,7 +68,7 @@ services:
       - ./src/frontend:/app
       - ./src/shared:/app/shared
     networks:
-      - tranaly_network
+      - tranaly_open_network
     restart: unless-stopped
 
   # ML Pipeline (Training & Serving)
@@ -76,9 +76,9 @@ services:
     build:
       context: .
       dockerfile: src/ml-pipeline/Dockerfile
-    container_name: tranaly_ml
+    container_name: tranaly_open_ml
     environment:
-      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_db
+      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_open_db
       - REDIS_URL=redis://redis:6379
       - MLFLOW_TRACKING_URI=http://mlflow:5000
     depends_on:
@@ -90,27 +90,27 @@ services:
       - ./src/shared:/app/shared
       - ml_models:/app/models
     networks:
-      - tranaly_network
+      - tranaly_open_network
     restart: unless-stopped
 
   # MLflow for Model Management
   mlflow:
     image: python:3.11-slim
-    container_name: tranaly_mlflow
+    container_name: tranaly_open_mlflow
     ports:
       - "5000:5000"
     environment:
-      - BACKEND_STORE_URI=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_db
+      - BACKEND_STORE_URI=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_open_db
       - ARTIFACT_ROOT=s3://tranaly-mlflow-artifacts  # Change to local path for dev
     volumes:
       - mlflow_data:/mlflow
     networks:
-      - tranaly_network
+      - tranaly_open_network
     command: >
       bash -c "
         pip install mlflow psycopg2-binary &&
         mlflow server
-          --backend-store-uri postgresql://tranaly_user:tranaly_password@database:5432/tranaly_db
+          --backend-store-uri postgresql://tranaly_user:tranaly_password@database:5432/tranaly_open_db
           --default-artifact-root /mlflow/artifacts
           --host 0.0.0.0
           --port 5000
@@ -122,9 +122,9 @@ services:
     build:
       context: .
       dockerfile: src/backend/Dockerfile
-    container_name: tranaly_celery_worker
+    container_name: tranaly_open_celery_worker
     environment:
-      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_db
+      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_open_db
       - REDIS_URL=redis://redis:6379
       - CELERY_BROKER_URL=redis://redis:6379
     depends_on:
@@ -134,7 +134,7 @@ services:
       - ./src/backend:/app
       - ./src/shared:/app/shared
     networks:
-      - tranaly_network
+      - tranaly_open_network
     command: celery -A app.celery_app worker --loglevel=info
     restart: unless-stopped
 
@@ -143,9 +143,9 @@ services:
     build:
       context: .
       dockerfile: src/backend/Dockerfile
-    container_name: tranaly_celery_beat
+    container_name: tranaly_open_celery_beat
     environment:
-      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_db
+      - DATABASE_URL=postgresql://tranaly_user:tranaly_password@database:5432/tranaly_open_db
       - REDIS_URL=redis://redis:6379
       - CELERY_BROKER_URL=redis://redis:6379
     depends_on:
@@ -155,14 +155,14 @@ services:
       - ./src/backend:/app
       - ./src/shared:/app/shared
     networks:
-      - tranaly_network
+      - tranaly_open_network
     command: celery -A app.celery_app beat --loglevel=info
     restart: unless-stopped
 
   # Nginx Reverse Proxy
   nginx:
     image: nginx:alpine
-    container_name: tranaly_nginx
+    container_name: tranaly_open_nginx
     ports:
       - "80:80"
       - "443:443"
@@ -173,35 +173,35 @@ services:
       - frontend
       - backend
     networks:
-      - tranaly_network
+      - tranaly_open_network
     restart: unless-stopped
 
   # Monitoring with Prometheus
   prometheus:
     image: prom/prometheus:latest
-    container_name: tranaly_prometheus
+    container_name: tranaly_open_prometheus
     ports:
       - "9090:9090"
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
     networks:
-      - tranaly_network
+      - tranaly_open_network
     restart: unless-stopped
 
   # Grafana for Dashboards
   grafana:
     image: grafana/grafana:latest
-    container_name: tranaly_grafana
+    container_name: tranaly_open_grafana
     ports:
       - "3001:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=tranaly_admin
+      - GF_SECURITY_ADMIN_PASSWORD=tranaly_open_admin
     volumes:
       - grafana_data:/var/lib/grafana
       - ./config/grafana:/etc/grafana/provisioning
     networks:
-      - tranaly_network
+      - tranaly_open_network
     restart: unless-stopped
 
 volumes:
@@ -213,5 +213,5 @@ volumes:
   grafana_data:
 
 networks:
-  tranaly_network:
+  tranaly_open_network:
     driver: bridge
